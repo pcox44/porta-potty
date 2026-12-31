@@ -450,11 +450,13 @@ canvas {
   .panel-header { flex-direction: column; align-items: flex-start; }
 }
 </style>
+<link rel="icon" type="image/png" href="https://pcox44.github.io/math/favicon.png">
+<style>.coxhome{display:inline-block;margin-bottom:12px;color:inherit;font-weight:800;text-underline-offset:3px;position:relative;z-index:2}</style>
 </head>
 <body>
 <div class="app">
   <section class="hero">
-    <div class="kicker">Secretary Problem • Top-K Strategy Lab</div>
+    <a class="coxhome" href="https://pcox44.github.io/math/cool.html">Mr. Cox's Math Stuff</a><br><div class="kicker">Secretary Problem • Top-K Strategy Lab</div>
     <h1>Porta-Potty Picker</h1>
     <p>
       Walk past a row of mystery porta-potties. You can skip, but you can never go back.
@@ -542,6 +544,13 @@ canvas {
           </div>
         </div>
 
+        <div class="result-banner" id="playBox" style="margin:14px 0 0">
+          <strong id="playSay">Play it yourself</strong>
+          <span id="playSub">Walk past the potties one at a time. You only see how each one compares with the ones before it, and you can't go back.</span>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><button id="playNew" class="good">Start walking</button><button id="playSkip" class="secondary" disabled>Keep walking</button><button id="playTake" disabled>Take this one</button></div>
+          <span id="playScore"></span>
+        </div>
+
         <div class="result-banner" id="lastResult">
           <strong>No trial yet.</strong>
           <span>Run a trial to see the strategy pick a potty.</span>
@@ -564,6 +573,10 @@ canvas {
     If the stop fraction is \(r\), the simulator skips the first \(rn\) potties and records the best rank seen.
     After that, it picks the first potty that beats everything in the skipped sample. If none does, it takes the last potty.
     For the classic “pick the single best” version, \(r \approx 1/e\) is the famous optimal threshold.
+    <br><br><strong>Why 1/e?</strong> The rule wins when the best potty is at spot \(i\) past the sample and the best of the earlier ones was inside the sample. For large \(n\) those chances add up to
+    \[ P(r) = r\int_r^1 \frac{1}{x}\,dx = -r\ln r. \]
+    Set \(P'(r) = -\ln r - 1 = 0\) and you get \(r = 1/e\). The chance of winning there is also \(1/e \approx 37\%\), no matter how long the line is.
+    <br><br><strong>Try this:</strong> set the goal to top 5 and plot the curve. Should you be pickier or less picky than 37%? Why?
   </section>
 </div>
 
@@ -875,6 +888,11 @@ function drawGraph() {
   ctx.textAlign = "left";
   ctx.fillText(`Best ≈ ${(100 * best.prob).toFixed(1)}% at r = ${best.frac.toFixed(2)}`, Math.min(xBest + 12, w - 260), Math.max(padT + 16, yBest - 12));
 
+  // exact curve for getting the single best
+  const nn = currentN(); ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2; ctx.setLineDash([3, 5]); ctx.beginPath();
+  for (let s = 1; s < nn; s++) { const x = padL + s / nn * gw, y = padT + gh * (1 - exactBest(nn, s)); s === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#fff"; ctx.textAlign = "right"; ctx.font = "13px Segoe UI, sans-serif"; ctx.fillText("dotted: exact chance of getting the single best", w - padR - 8, padT + 12);
+
   const r = currentStopFraction();
   const xCurrent = padL + r * gw;
   ctx.strokeStyle = "#60a5fa";
@@ -936,6 +954,41 @@ function resetAll() {
   resetStatsOnly();
 }
 
+// Exact chance of ending up with the single best potty when the first s of n are skipped
+function exactBest(n, s) { let h = 0; for (let i = s; i < n; i++) h += 1 / i; return s / n * h; }
+
+// Play it yourself
+let game = null, played = JSON.parse('{"games":0,"best":0,"top":0}');
+const el = id => document.getElementById(id);
+function playDraw(done) {
+  const { row, at } = game, n = row.length, k = currentTopK();
+  applicantsDiv.innerHTML = '';
+  let best = Infinity;
+  row.forEach((rank, i) => {
+    const div = document.createElement('div'); div.className = 'potty'; div.dataset.pos = i + 1;
+    const record = i <= at && rank < best; if (i <= at) best = Math.min(best, rank);
+    const place = row.slice(0, i + 1).filter(r => r <= rank).length;
+    div.innerHTML = `<span class="rank">${done ? rank : i <= at ? (record ? '★' : place) : '?'}</span>`;
+    if (done ? i < at : i < at) div.classList.add('rejected');
+    if (i === at) { div.classList.add('selected'); if (done && rank === 1) div.classList.add('best'); else if (done && rank <= k) div.classList.add('topk'); }
+    applicantsDiv.appendChild(div);
+  });
+  if (!done) {
+    const place = row.slice(0, at + 1).filter(r => r <= row[at]).length;
+    el('playSay').textContent = place === 1 ? `Potty ${at + 1}: the best one so far.` : `Potty ${at + 1}: number ${place} of the ${at + 1} you've seen.`;
+    el('playSub').textContent = at === n - 1 ? "It's the last one, so you have to take it." : `${n - 1 - at} left.`;
+  }
+  el('playSkip').disabled = done || at === n - 1; el('playTake').disabled = done;
+}
+el('playNew').onclick = () => { game = { row: createApplicants(currentN()), at: 0 }; el('playNew').textContent = 'New walk'; playDraw(false); };
+el('playSkip').onclick = () => { game.at++; playDraw(false); };
+el('playTake').onclick = () => {
+  const rank = game.row[game.at], k = currentTopK(); played.games++; if (rank === 1) played.best++; if (rank <= k) played.top++;
+  playDraw(true); el('playSay').textContent = rank === 1 ? 'You got the best potty!' : `You got number ${rank} out of ${game.row.length}.`;
+  el('playSub').textContent = rank === 1 ? '' : `The best one was potty ${game.row.indexOf(1) + 1}. ${game.row.indexOf(1) < game.at ? 'You walked past it.' : "You hadn't reached it yet."}`;
+  el('playScore').textContent = `You: ${played.games} walk${played.games === 1 ? '' : 's'}, ${played.best} best, ${played.top} in the top ${k}. Skipping the first 37% gets the best one about 37% of the time.`;
+};
+
 document.getElementById('run1').onclick = () => runSimulation(1);
 document.getElementById('run100').onclick = () => runSimulation(100);
 document.getElementById('run1000').onclick = () => runSimulation(1000);
@@ -944,7 +997,7 @@ document.getElementById('plotCurve').onclick = plotTopK;
 document.getElementById('reset').onclick = resetAll;
 
 document.addEventListener('keydown', (e) => {
-  if (e.target.matches('input')) return;
+  if (e.target.matches('input,button') || e.ctrlKey || e.metaKey) return;
   if (e.key.toLowerCase() === 'r') resetAll();
   if (e.key === ' ') {
     e.preventDefault();
