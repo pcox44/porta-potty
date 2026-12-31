@@ -1,1024 +1,150 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Porta-Potty Picker — Secretary Problem Simulator</title>
-<style>
-:root {
-  --bg0: #120f08;
-  --bg1: #2b210c;
-  --panel: rgba(24, 20, 13, 0.78);
-  --panel2: rgba(255, 248, 220, 0.08);
-  --ink: #fff8dc;
-  --muted: #d6c89c;
-  --gold: #ffd447;
-  --gold2: #ffb703;
-  --green: #38d96f;
-  --orange: #ff9f1c;
-  --red: #ff4d4d;
-  --blue: #60a5fa;
-  --purple: #d946ef;
-  --line: rgba(255, 212, 71, 0.28);
-  --shadow: rgba(0, 0, 0, 0.35);
-}
-
-* { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  min-height: 100%;
-}
-
-body {
-  font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  color: var(--ink);
-  background:
-    radial-gradient(circle at 18% 12%, rgba(255, 212, 71, 0.22), transparent 28%),
-    radial-gradient(circle at 82% 18%, rgba(255, 159, 28, 0.18), transparent 30%),
-    linear-gradient(135deg, var(--bg0), var(--bg1) 48%, #15100a);
-  padding: 22px;
-}
-
-.app {
-  width: min(1450px, 96vw);
-  margin: 0 auto;
-}
-
-.hero {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 28px;
-  padding: clamp(22px, 4vw, 42px);
-  background:
-    linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03)),
-    rgba(12, 10, 7, 0.72);
-  box-shadow: 0 24px 60px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.12);
-}
-
-.hero::after {
-  content: "1/e";
-  position: absolute;
-  right: clamp(1rem, 4vw, 3rem);
-  bottom: -0.65rem;
-  font-size: clamp(5rem, 16vw, 14rem);
-  font-weight: 950;
-  opacity: 0.08;
-  letter-spacing: -0.08em;
-  pointer-events: none;
-}
-
-.kicker {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  padding: 7px 12px;
-  border: 1px solid rgba(255, 212, 71, 0.42);
-  border-radius: 999px;
-  color: #1b1304;
-  background: linear-gradient(135deg, var(--gold), var(--gold2));
-  font-size: 0.85rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-}
-
-h1 {
-  margin: 14px 0 8px;
-  font-size: clamp(2.2rem, 6vw, 5.8rem);
-  line-height: 0.92;
-  letter-spacing: -0.075em;
-}
-
-.hero p {
-  max-width: 930px;
-  color: var(--muted);
-  font-size: clamp(1rem, 1.4vw, 1.18rem);
-  line-height: 1.55;
-  margin: 0;
-}
-
-.main-grid {
-  display: grid;
-  grid-template-columns: minmax(320px, 1.05fr) minmax(360px, 1.95fr);
-  gap: 18px;
-  margin-top: 18px;
-  align-items: start;
-}
-
-.panel {
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  background: var(--panel);
-  box-shadow: 0 18px 48px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.09);
-  backdrop-filter: blur(16px);
-  overflow: hidden;
-}
-
-.panel-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  padding: 16px 18px;
-  border-bottom: 1px solid var(--line);
-  background: rgba(255, 212, 71, 0.07);
-}
-
-.panel-title {
-  font-weight: 950;
-  font-size: 1.05rem;
-}
-
-.panel-body {
-  padding: 18px;
-}
-
-.controls {
-  display: grid;
-  gap: 14px;
-}
-
-.control {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid rgba(255, 212, 71, 0.16);
-  border-radius: 16px;
-  background: rgba(255,255,255,0.04);
-}
-
-.control-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  align-items: baseline;
-}
-
-label {
-  color: var(--muted);
-  font-size: .9rem;
-  font-weight: 800;
-}
-
-.value-pill {
-  padding: 4px 9px;
-  border-radius: 999px;
-  color: #201504;
-  background: var(--gold);
-  font-weight: 950;
-  font-variant-numeric: tabular-nums;
-}
-
-input[type="range"] {
-  width: 100%;
-  accent-color: var(--gold);
-}
-
-input[type="number"] {
-  width: 90px;
-  padding: 9px 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 212, 71, 0.35);
-  color: var(--ink);
-  background: rgba(0,0,0,0.22);
-  font-weight: 850;
-}
-
-.checkbox-row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  color: var(--muted);
-  font-weight: 800;
-  user-select: none;
-}
-
-.button-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-button {
-  border: 0;
-  border-radius: 14px;
-  padding: 11px 13px;
-  color: #1e1505;
-  background: linear-gradient(135deg, var(--gold), var(--gold2));
-  font-weight: 950;
-  cursor: pointer;
-  box-shadow: 0 8px 0 rgba(0,0,0,0.24);
-  transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
-}
-
-button:hover {
-  filter: brightness(1.06);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 0 rgba(0,0,0,0.24);
-}
-
-button:active {
-  transform: translateY(2px);
-  box-shadow: 0 4px 0 rgba(0,0,0,0.24);
-}
-
-button.secondary {
-  color: var(--ink);
-  background: rgba(255,255,255,0.09);
-  border: 1px solid rgba(255, 212, 71, 0.28);
-}
-
-button.good { background: linear-gradient(135deg, #62f59a, #1fb35a); }
-button.bad { background: linear-gradient(135deg, #ff6b6b, #dc2626); color: white; }
-button.blue { background: linear-gradient(135deg, #93c5fd, #2563eb); color: white; }
-button.purple { background: linear-gradient(135deg, #f0abfc, #a21caf); color: white; }
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.stat {
-  min-height: 86px;
-  padding: 13px;
-  border-radius: 18px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255, 212, 71, 0.15);
-}
-
-.stat .label {
-  color: var(--muted);
-  font-size: .75rem;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  font-weight: 950;
-}
-
-.stat .value {
-  margin-top: 4px;
-  font-size: clamp(1.25rem, 3vw, 2.1rem);
-  font-weight: 950;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat .sub {
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: .8rem;
-}
-
-.result-banner {
-  margin-top: 12px;
-  min-height: 62px;
-  border-radius: 18px;
-  padding: 13px 14px;
-  display: grid;
-  gap: 4px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255, 212, 71, 0.16);
-}
-
-.result-banner strong { font-size: 1.03rem; }
-.result-banner span { color: var(--muted); font-size: .92rem; }
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 14px;
-}
-
-.legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted);
-  font-size: .82rem;
-  font-weight: 800;
-}
-
-.swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 4px;
-  display: inline-block;
-}
-
-.stage {
-  padding: 18px;
-}
-
-.potties {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(38px, 1fr));
-  gap: 8px;
-  max-height: 420px;
-  overflow: auto;
-  padding: 14px;
-  border-radius: 20px;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.02)),
-    rgba(0,0,0,0.20);
-  border: 1px solid rgba(255, 212, 71, 0.14);
-}
-
-.potty {
-  position: relative;
-  aspect-ratio: 1 / 1.13;
-  border-radius: 12px 12px 8px 8px;
-  display: grid;
-  place-items: center;
-  color: rgba(255,255,255,0.80);
-  background: linear-gradient(180deg, #5f6776, #333945);
-  border: 1px solid rgba(255,255,255,0.13);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16);
-  font-weight: 950;
-  font-size: clamp(.7rem, 1.1vw, .92rem);
-  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
-}
-
-.potty::before {
-  content: "";
-  position: absolute;
-  top: 12%;
-  width: 46%;
-  height: 27%;
-  border-radius: 7px 7px 4px 4px;
-  background: rgba(0,0,0,0.25);
-  border: 1px solid rgba(255,255,255,0.10);
-}
-
-.potty::after {
-  content: attr(data-pos);
-  position: absolute;
-  left: 4px;
-  top: 3px;
-  color: rgba(255,255,255,0.52);
-  font-size: .62rem;
-  font-weight: 900;
-}
-
-.potty .rank {
-  position: relative;
-  z-index: 2;
-  margin-top: 30%;
-}
-
-.potty.skip {
-  background: linear-gradient(180deg, #f4d35e, #c99813);
-  color: #2b1c03;
-}
-
-.potty.best {
-  background: linear-gradient(180deg, #38d96f, #0f8f3c);
-  color: #03160a;
-  box-shadow: 0 0 0 2px rgba(56,217,111,0.35), 0 0 24px rgba(56,217,111,0.28);
-}
-
-.potty.topk {
-  background: linear-gradient(180deg, #ffb347, #f97316);
-  color: #231102;
-  box-shadow: 0 0 0 2px rgba(249,115,22,0.35), 0 0 22px rgba(249,115,22,0.28);
-}
-
-.potty.selected {
-  transform: scale(1.12);
-  z-index: 3;
-  outline: 3px solid white;
-  animation: selectedPulse 0.85s infinite alternate ease-in-out;
-}
-
-.potty.rejected {
-  filter: grayscale(.3) brightness(.75);
-  opacity: .70;
-}
-
-@keyframes selectedPulse {
-  from { box-shadow: 0 0 0 2px rgba(255,255,255,0.35), 0 0 12px rgba(255,212,71,0.35); }
-  to { box-shadow: 0 0 0 5px rgba(255,255,255,0.20), 0 0 32px rgba(255,212,71,0.72); }
-}
-
-.chart-wrap {
-  margin-top: 18px;
-  padding: 16px;
-  border-radius: 22px;
-  border: 1px solid rgba(255, 212, 71, 0.14);
-  background: rgba(0,0,0,0.22);
-}
-
-canvas {
-  width: 100%;
-  display: block;
-  border-radius: 18px;
-  background: rgba(0,0,0,0.20);
-}
-
-.chart-note {
-  margin-top: 10px;
-  color: var(--muted);
-  font-size: .9rem;
-  line-height: 1.35;
-}
-
-.explanation {
-  margin-top: 18px;
-  padding: 18px;
-  border-radius: 24px;
-  border: 1px solid var(--line);
-  background: rgba(0,0,0,0.24);
-  color: var(--muted);
-  line-height: 1.55;
-}
-
-.explanation strong {
-  color: var(--gold);
-}
-
-@media (max-width: 980px) {
-  body { padding: 12px; }
-  .main-grid { grid-template-columns: 1fr; }
-  .button-grid { grid-template-columns: repeat(2, 1fr); }
-  .potties { max-height: 360px; }
-}
-
-@media (max-width: 560px) {
-  .button-grid, .stats-grid { grid-template-columns: 1fr; }
-  .panel-header { flex-direction: column; align-items: flex-start; }
-}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porta-Potty Picker | Mr. Cox's Math Stuff</title>
+<meta name="description" content="You walk past a row of porta-potties and check them one at a time. You can take one or keep walking, but you can never go back. How do you get the best one?">
 <link rel="icon" type="image/png" href="https://pcox44.github.io/math/favicon.png">
-<style>.coxhome{display:inline-block;margin-bottom:12px;color:inherit;font-weight:800;text-underline-offset:3px;position:relative;z-index:2}</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+@font-face { font-family:Archivo; src:url(https://pcox44.github.io/math/archivo.woff2) format("woff2"); font-weight:100 900; font-stretch:62% 125%; font-display:swap; }
+:root { --k:#161412; --r:#d9201f; --b:#1769b5; --y:#ffce2e; --g:#1f7a3a; --paper:#f3f1ee; --bar:10px; --t:var(--y); --on:#161412; }
+* { box-sizing:border-box; margin:0; }
+html { background:var(--k); }
+body { font-family:Archivo,"Helvetica Neue",Arial,sans-serif; color:var(--k); padding:var(--bar); display:grid; gap:var(--bar); line-height:1.42; font-size:1rem; }
+header { background:var(--t); color:var(--on); padding:16px 22px 20px; }
+header a { color:inherit; font-weight:700; text-underline-offset:3px; }
+h1 { font-size:clamp(2.1rem,5.2vw,4.2rem); font-weight:850; font-stretch:112%; letter-spacing:-.03em; line-height:.98; margin:12px 0 8px; }
+header p { font-size:1.12rem; font-weight:550; max-width:62ch; }
+.app { display:grid; gap:var(--bar); grid-template-columns:320px minmax(0,1fr); }
+.panel { background:#fff; padding:18px; display:grid; gap:14px; align-content:start; }
+.stage { background:#fff; min-width:0; position:relative; }
+canvas,svg { display:block; max-width:100%; }
+label { display:grid; gap:4px; font-weight:700; } label output { float:right; font-variant-numeric:tabular-nums; }
+input[type=range] { width:100%; accent-color:var(--k); height:26px; margin:0; }
+select,input[type=number] { font:inherit; font-weight:650; padding:9px; border:3px solid var(--k); background:#fff; width:100%; border-radius:0; color:inherit; }
+button { font:inherit; font-weight:750; padding:10px 12px; border:4px solid var(--k); background:#fff; color:var(--k); cursor:pointer; border-radius:0; }
+button:hover { background:var(--paper); } button.on,button[aria-pressed=true] { background:var(--k); color:#fff; } button.main { background:var(--y); }
+button:disabled { opacity:.4; cursor:default; }
+:focus-visible { outline:4px solid var(--b); outline-offset:2px; }
+.row { display:flex; flex-wrap:wrap; gap:8px; } .row > button { flex:1 1 auto; }
+.nums { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:var(--k); border:4px solid var(--k); }
+.nums div { background:#fff; padding:8px 10px; font-size:.92rem; } .nums b { display:block; font-size:1.45rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+.check { display:flex; gap:8px; align-items:center; } .check input { width:20px; height:20px; accent-color:var(--k); }
+.note { font-size:.95rem; }
+.ideas { display:grid; gap:var(--bar); grid-template-columns:1.25fr 1fr; } .ideas > div { background:#fff; padding:20px 22px 24px; }
+h2 { font-size:1.5rem; font-weight:850; font-stretch:110%; letter-spacing:-.02em; margin-bottom:8px; }
+.ideas p { max-width:66ch; margin-bottom:10px; } .ideas ol { padding-left:1.2em; display:grid; gap:8px; max-width:60ch; }
+@media (max-width:820px) { :root { --bar:7px; } .app,.ideas { grid-template-columns:minmax(0,1fr); } .stage { order:-1; } header { padding:12px 14px 16px; } }
+.stack { background:none; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--bar); align-content:start; } .card { background:#fff; min-width:0; }
+.card > h2 { padding:16px 18px 0; margin:0; } .card > p { padding:4px 18px 0; max-width:64ch; } .graph { width:100%; height:270px; }
+.pair { display:grid; gap:var(--bar); grid-template-columns:repeat(2,minmax(0,1fr)); } .say { padding:14px 18px; font-size:1.2rem; font-weight:750; min-height:58px; }
+.say.win { background:var(--y); } .say.on { background:var(--k); color:#fff; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .two .wide { grid-column:1/-1; } mjx-container[display=true] { overflow-x:auto; overflow-y:hidden; }
+@media (max-width:820px) { .stack { display:contents; } .stack > .card:first-child { order:-2; } .panel { order:-1; } }
+@media (max-width:1100px) { .pair { grid-template-columns:minmax(0,1fr); } }
+
+.line { display:grid; grid-template-columns:repeat(auto-fill,minmax(54px,1fr)); gap:8px; padding:18px; background:var(--paper); border-top:var(--bar) solid var(--k); }
+.p { height:86px; border:4px solid var(--k); background:var(--c); position:relative; display:grid; place-items:center; font-weight:850; font-size:1.35rem; font-variant-numeric:tabular-nums; }
+.p.shut::before { content:""; position:absolute; top:9px; left:22%; right:22%; height:10px; background:#fff; border:3px solid var(--k); } .p.shut::after { content:""; position:absolute; right:7px; top:48px; width:8px; height:8px; border-radius:50%; background:var(--k); }
+.p.open { background:#fff; animation:door .22s ease-out; transform-origin:left; } @keyframes door { from { transform:scaleX(.12); } } .p.skip { background:#cfcac4; } .p.here { outline:6px solid var(--k); outline-offset:2px; z-index:1; }
+.p.best { background:var(--y); } .p.top { background:var(--b); color:#fff; } .p.miss { background:var(--r); color:#fff; } .p.missed { box-shadow:inset 0 0 0 6px var(--y); }
+.p small { position:absolute; bottom:1px; font-size:.7rem; font-weight:650; } .act { display:flex; gap:8px; padding:0 18px 16px; flex-wrap:wrap; } .act button { flex:1 1 150px; font-size:1.08rem; } .act .main { background:var(--y); }
+.legend { display:flex; gap:6px 18px; flex-wrap:wrap; padding:12px 18px; font-weight:650; } .legend i { display:inline-block; width:16px; height:20px; border:3px solid var(--k); vertical-align:-4px; margin-right:6px; }
+#curve { width:100%; height:330px; cursor:pointer; } #score { padding:0 18px 14px; font-weight:650; }
+@media (max-width:820px) { .line { grid-template-columns:repeat(auto-fill,minmax(44px,1fr)); gap:6px; padding:12px; } .p { height:70px; font-size:1.1rem; border-width:3px; } .p.shut::after { top:38px; } }
+@media (prefers-reduced-motion:reduce) { .p.open { animation:none; } }
+
+</style>
 </head>
 <body>
-<div class="app">
-  <section class="hero">
-    <a class="coxhome" href="https://pcox44.github.io/math/cool.html">Mr. Cox's Math Stuff</a><br><div class="kicker">Secretary Problem • Top-K Strategy Lab</div>
-    <h1>Porta-Potty Picker</h1>
-    <p>
-      Walk past a row of mystery porta-potties. You can skip, but you can never go back.
-      The classic strategy is to inspect the first chunk, remember the best one seen, then choose the next potty that beats it.
-      Try changing the stop fraction and see when your odds of getting a top choice are highest.
-    </p>
-  </section>
-
-  <div class="main-grid">
-    <aside class="panel">
-      <div class="panel-header">
-        <div class="panel-title">Controls</div>
-        <div class="value-pill" id="strategyPill">Stop 37%</div>
-      </div>
-      <div class="panel-body">
-        <div class="controls">
-          <div class="control">
-            <div class="control-row">
-              <label for="numApplicants">Number of potties</label>
-              <span class="value-pill" id="numLabel">50</span>
-            </div>
-            <input type="range" id="numApplicants" min="10" max="150" value="50" />
-          </div>
-
-          <div class="control">
-            <div class="control-row">
-              <label for="stopFraction">Stop after fraction</label>
-              <span class="value-pill" id="stopLabel">0.37</span>
-            </div>
-            <input type="range" id="stopFraction" min="0.01" max="0.95" step="0.01" value="0.37" />
-            <label class="checkbox-row"><input type="checkbox" id="setE" checked /> Use classic \(1/e \approx 0.37\)</label>
-          </div>
-
-          <div class="control">
-            <div class="control-row">
-              <label for="topKInput">Top-k success goal</label>
-              <input type="number" id="topKInput" min="1" max="25" value="5" />
-            </div>
-          </div>
-
-          <div class="button-grid">
-            <button id="run1">Run 1</button>
-            <button id="run100" class="good">Run 100</button>
-            <button id="run1000" class="blue">Run 1,000</button>
-            <button id="run10000" class="purple">Run 10,000</button>
-            <button id="plotCurve">Plot Curve</button>
-            <button id="reset" class="bad">Reset</button>
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <main class="panel">
-      <div class="panel-header">
-        <div class="panel-title">Live Experiment</div>
-        <div class="legend">
-          <span><i class="swatch" style="background:#c99813"></i> skipped sample</span>
-          <span><i class="swatch" style="background:#38d96f"></i> #1 best</span>
-          <span><i class="swatch" style="background:#ff9f1c"></i> top-k</span>
-          <span><i class="swatch" style="background:#5f6776"></i> not chosen</span>
-        </div>
-      </div>
-
-      <div class="stage">
-        <div class="stats-grid">
-          <div class="stat">
-            <div class="label">Trials</div>
-            <div class="value" id="trialCount">0</div>
-            <div class="sub">total simulated</div>
-          </div>
-          <div class="stat">
-            <div class="label">Average selected rank</div>
-            <div class="value" id="avgRank">—</div>
-            <div class="sub">lower is better</div>
-          </div>
-          <div class="stat">
-            <div class="label">#1 success rate</div>
-            <div class="value" id="bestRate">—</div>
-            <div class="sub">selected the best potty</div>
-          </div>
-          <div class="stat">
-            <div class="label" id="topKLabel">Top 5 success rate</div>
-            <div class="value" id="topKRate">—</div>
-            <div class="sub">selected rank ≤ k</div>
-          </div>
-        </div>
-
-        <div class="result-banner" id="playBox" style="margin:14px 0 0">
-          <strong id="playSay">Play it yourself</strong>
-          <span id="playSub">Walk past the potties one at a time. You only see how each one compares with the ones before it, and you can't go back.</span>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><button id="playNew" class="good">Start walking</button><button id="playSkip" class="secondary" disabled>Keep walking</button><button id="playTake" disabled>Take this one</button></div>
-          <span id="playScore"></span>
-        </div>
-
-        <div class="result-banner" id="lastResult">
-          <strong>No trial yet.</strong>
-          <span>Run a trial to see the strategy pick a potty.</span>
-        </div>
-
-        <div class="potties" id="applicants" aria-label="Porta potty visualization"></div>
-
-        <div class="chart-wrap">
-          <canvas id="graphCanvas" width="1050" height="390"></canvas>
-          <div class="chart-note" id="topKInfo">
-            Plot the curve to estimate which stop fraction gives the best chance of landing in your top-k goal.
-          </div>
-        </div>
-      </div>
-    </main>
-  </div>
-
-  <section class="explanation">
-    <strong>How the strategy works:</strong>
-    If the stop fraction is \(r\), the simulator skips the first \(rn\) potties and records the best rank seen.
-    After that, it picks the first potty that beats everything in the skipped sample. If none does, it takes the last potty.
-    For the classic “pick the single best” version, \(r \approx 1/e\) is the famous optimal threshold.
-    <br><br><strong>Why 1/e?</strong> The rule wins when the best potty is at spot \(i\) past the sample and the best of the earlier ones was inside the sample. For large \(n\) those chances add up to
-    \[ P(r) = r\int_r^1 \frac{1}{x}\,dx = -r\ln r. \]
-    Set \(P'(r) = -\ln r - 1 = 0\) and you get \(r = 1/e\). The chance of winning there is also \(1/e \approx 37\%\), no matter how long the line is.
-    <br><br><strong>Try this:</strong> set the goal to top 5 and plot the curve. Should you be pickier or less picky than 37%? Why?
-  </section>
-</div>
-
+<header><a href="https://pcox44.github.io/math/cool.html">Mr. Cox's Math Stuff</a><h1>Porta-Potty Picker</h1><p>You walk past a row of porta-potties and check them one at a time. You can take one or keep walking, but you can never go back. How do you get the best one?</p></header>
+<div class="app"><aside class="panel">
+<h2>Use a rule</h2><p class="note" id="rule"></p>
+<label><span>Skip the first <output id="ro"></output></span><input type="range" id="r" min="1" max="95" value="37"></label>
+<button id="e">Use 1/e, about 37%</button>
+<button id="watch" class="main">Watch the rule walk</button>
+<div class="two"><button data-n="100">Run 100</button><button data-n="1000">Run 1,000</button><button data-n="10000" class="wide">Run 10,000</button></div>
+<div class="nums"><div>Walks<b id="n">0</b></div><div>Average place<b id="avg">–</b></div><div>Got the best<b id="b1">–</b><span id="x1"></span></div><div><span id="kl"></span><b id="bk">–</b><span id="xk"></span></div></div>
+<label><span>Potties in the row <output id="no">30</output></span><input type="range" id="N" min="10" max="100" value="30"></label>
+<label><span>Happy with any of the top <output id="ko">5</output></span><input type="range" id="k" min="1" max="10" value="5"></label>
+<button id="reset">Start over</button>
+</aside><main class="stage stack">
+<div class="card"><div class="say" id="say" role="status">Play it yourself.</div><p id="sub" style="padding:10px 18px 14px"></p><div class="act"><button id="go" class="main">Start walking</button><button id="skip" disabled>Keep walking</button><button id="take" disabled>Take this one</button></div><p id="score" hidden></p>
+<div class="line" id="line" role="img" aria-label="The row of porta-potties"></div>
+<div class="legend"><span><i style="background:#ffce2e"></i>the best one</span><span><i style="background:#1769b5"></i><span id="lk"></span></span><span><i style="background:#d9201f"></i>not so great</span><span><i style="background:#cfcac4"></i>skipped on purpose</span></div></div>
+<div class="card"><h2>How many should you skip?</h2><p>The exact chance for every rule. Tap the graph to try one. Squares show your runs.</p><canvas id="curve" role="img" aria-label="Chance of success against the fraction skipped"></canvas><p id="tip" style="padding-bottom:16px;font-weight:650"></p></div>
+</main></div>
+<section class="ideas"><div><h2>What's going on</h2>
+<p>The rule: skip some potties at the start no matter what, and remember the best one you saw. Then take the first one that beats it. If nothing does, you're stuck with the last one.</p>
+<p>Say you skip a fraction \(r\). You get the best potty when it comes after the skipped ones, at a fraction \(x\) of the way down the row, and the best of everything before it was in the part you skipped. That second chance is \(r/x\). For a long row, add those up:
+\[P(r)=\int_r^1\frac rx\,dx=-r\ln r\]
+Set \(P'(r)=-\ln r-1=0\) and you get \(r=\dfrac1e\). The chance of winning there is also \(\dfrac1e\approx37\%\), no matter how long the row is.</p></div>
+<div><h2>Try this</h2><ol><li>Play ten walks yourself. How often did you get the best one? Can you beat 37%?</li><li>There are two ways for the rule to lose. What are they? Which one happens more if you skip a lot?</li><li>Suppose you're happy with any of the top 5. Should you skip more than 37% or less? Why?</li><li>Change the row from 10 to 100 potties. What happens to the chance of getting the best one? Is that a surprise?</li></ol></div></section>
 <script>
-const applicantsDiv = document.getElementById('applicants');
-const numApplicantsInput = document.getElementById('numApplicants');
-const stopFractionInput = document.getElementById('stopFraction');
-const numLabel = document.getElementById('numLabel');
-const stopLabel = document.getElementById('stopLabel');
-const strategyPill = document.getElementById('strategyPill');
-const topKInput = document.getElementById('topKInput');
-const setECheckbox = document.getElementById('setE');
-const canvas = document.getElementById('graphCanvas');
-const ctx = canvas.getContext('2d');
-const topKInfoDiv = document.getElementById('topKInfo');
+const $=i=>document.getElementById(i), K='#161412', R='#d9201f', B='#1769b5', Y='#ffce2e', W='#fff', P='#f3f1ee', calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const num=(x,d=3)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–', whole=x=>x.toLocaleString('en-US'), pct=(x,d=1)=>Number.isFinite(x)?(100*x).toFixed(d)+'%':'–';
+const wait=ms=>new Promise(r=>setTimeout(r,ms)), face=(s,w=750)=>`${w} ${s}px Archivo, Arial, sans-serif`;
+function fit(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight,g=c.getContext('2d');if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.setLineDash([]);return[g,w,h]}
+const tween=(ms,f)=>new Promise(done=>{if(calm||ms<=0){f(1);return done()}const t0=performance.now(),go=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms));f(u);u<1?requestAnimationFrame(go):done()};requestAnimationFrame(go)});
+const bounce=u=>{const n=7.5625,d=2.75;return u<1/d?n*u*u:u<2/d?n*(u-=1.5/d)*u+.75:u<2.5/d?n*(u-=2.25/d)*u+.9375:n*(u-=2.625/d)*u+.984375};
+function tag(g,s,x,y,w,fg=K,bg=W){g.font=face(14);g.textBaseline='middle';const m=g.measureText(s).width+14;let l=x+6;if(l+m>w)l=x-6-m;g.fillStyle=bg;g.fillRect(l,y-12,m,24);g.lineWidth=3;g.strokeStyle=K;g.strokeRect(l,y-12,m,24);g.fillStyle=fg;g.textAlign='left';g.fillText(s,l+7,y+1)}
+// Bar chart. p: heights (fractions), lab: labels, dots: theory, mark: {at (in bars), text}
+function bars(c,{p,lab,dots=[],mark,tone,xlab,empty}){const [g,w,h]=fit(c),l=52,r=w-14,t=18,b=h-46;g.fillStyle=W;g.fillRect(0,0,w,h);g.fillStyle=K;g.font=face(14,650);
+ if(!p.length||!p.some(x=>x)){g.textAlign='center';g.textBaseline='middle';g.font=face(17);g.fillText(empty||'Run some trials to build the graph.',w/2,h/2);return}
+ const top=Math.max(...p,...dots)*1.1,bw=(r-l)/p.length,Yy=v=>b-(b-t)*v/top,st=[.01,.02,.05,.1,.2,.25,.5].find(s=>top/s<=5)||.5;
+ g.textAlign='right';g.textBaseline='middle';for(let v=0;v<=top;v+=st){g.strokeStyle='#d8d4cf';g.lineWidth=1.5;g.beginPath();g.moveTo(l,Yy(v));g.lineTo(r,Yy(v));g.stroke();g.fillText(Math.round(v*100)+'%',l-8,Yy(v))}
+ p.forEach((v,i)=>{if(!v)return;const x=l+i*bw,y=Yy(v),s=Math.min(3.5,bw/6);g.fillStyle=tone(i);g.strokeStyle=K;g.lineWidth=s;g.fillRect(x+s/2,y,bw-s,b-y);g.strokeRect(x+s/2,y,bw-s,b-y)});
+ dots.forEach((v,i)=>{const x=l+(i+.5)*bw;g.fillStyle=W;g.strokeStyle=K;g.lineWidth=4;g.beginPath();g.arc(x,Yy(v),6,0,7);g.fill();g.stroke()});
+ g.strokeStyle=K;g.lineWidth=4;g.beginPath();g.moveTo(l-2,b);g.lineTo(r,b);g.stroke();
+ g.fillStyle=K;g.textAlign='center';g.textBaseline='top';g.font=face(14,650);let last=-99;lab.forEach((s,i)=>{const x=l+(i+.5)*bw,m=g.measureText(s).width;if(x-m/2>last+8&&x+m/2<w){g.fillText(s,x,b+8);last=x+m/2}});g.font=face(14);g.fillText(xlab,(l+r)/2,b+27);
+ if(mark&&mark.at>=0&&mark.at<=p.length){const x=l+mark.at*bw;g.strokeStyle=K;g.lineWidth=4;g.setLineDash([9,6]);g.beginPath();g.moveTo(x,t);g.lineTo(x,b);g.stroke();g.setLineDash([]);tag(g,mark.text,x,t+10,w)}}
+// Running value against the number of trials, on a log scale
+function trace(c,{pts,goal,goalText,lo,hi,xlab,show,color=R}){const [g,w,h]=fit(c),l=52,r=w-16,t=16,b=h-46;g.fillStyle=W;g.fillRect(0,0,w,h);const N=pts.length?pts.at(-1)[0]:1,top=Math.max(2,Math.ceil(Math.log10(N)-1e-9)),X=n=>l+(r-l)*Math.log10(n)/top,Yy=v=>b-(b-t)*(Math.min(hi,Math.max(lo,v))-lo)/(hi-lo);
+ g.font=face(14,650);g.fillStyle=K;g.strokeStyle='#d8d4cf';g.lineWidth=1.5;g.textAlign='right';g.textBaseline='middle';for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;g.beginPath();g.moveTo(l,Yy(v));g.lineTo(r,Yy(v));g.stroke();g.fillText(show(v),l-8,Yy(v))}
+ g.textAlign='center';g.textBaseline='top';for(let k=0;k<=top;k++){g.beginPath();g.moveTo(X(10**k),t);g.lineTo(X(10**k),b);g.stroke();}for(let k=top,lim=w;k>=0;k--){const s=whole(10**k),m=g.measureText(s).width/2,x=Math.min(X(10**k),w-4-m);if(x+m+8<lim){g.fillText(s,x,b+8);lim=x-m}}g.font=face(14);g.fillText(xlab,(l+r)/2,b+27);
+ if(goal!=null){g.strokeStyle=K;g.lineWidth=4;g.setLineDash([9,6]);g.beginPath();g.moveTo(l,Yy(goal));g.lineTo(r,Yy(goal));g.stroke();g.setLineDash([])}
+ if(pts.length){g.save();g.beginPath();g.rect(l,t-2,r-l+4,b-t+4);g.clip();g.lineJoin='round';for(const[s,z]of[[K,8],[color,4]]){g.strokeStyle=s;g.lineWidth=z;g.beginPath();pts.forEach(([n,v],i)=>g[i?'lineTo':'moveTo'](X(n),Yy(v)));g.stroke()}g.restore();const[n,v]=pts.at(-1);g.fillStyle=color;g.strokeStyle=K;g.lineWidth=4;g.fillRect(X(n)-6,Yy(v)-6,12,12);g.strokeRect(X(n)-6,Yy(v)-6,12,12)}
+ if(goalText)tag(g,goalText,r+9,b-18,w)}
+// Keeps every point early on, then about 60 per factor of ten
+class Track{constructor(){this.p=[];this.next=1}add(n,v){if(n>=this.next){this.p.push([n,v]);this.next=Math.max(n+1,Math.ceil(n*1.04))}}}
+const save=(c,name)=>{const a=document.createElement('a');a.download=name+'.png';a.href=c.toDataURL('image/png');a.click()};
+// Confetti made of little Mondrian blocks
+function party(el){if(calm)return;const q=el.getBoundingClientRect();for(let i=0;i<26;i++){const d=document.createElement('i'),z=8+Math.random()*18;Object.assign(d.style,{position:'fixed',left:q.left+q.width/2+'px',top:q.top+q.height/2+'px',width:z+'px',height:z*(.5+Math.random())+'px',background:[R,B,Y,W][i%4],border:'3px solid '+K,zIndex:9,pointerEvents:'none'});document.body.append(d);const a=Math.random()*6.28,s=80+Math.random()*190;d.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*s}px,${Math.sin(a)*s}px)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*s*1.1}px,${Math.sin(a)*s+160}px)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish=()=>d.remove()}}
 
-const trialCountEl = document.getElementById('trialCount');
-const avgRankEl = document.getElementById('avgRank');
-const bestRateEl = document.getElementById('bestRate');
-const topKRateEl = document.getElementById('topKRate');
-const topKLabelEl = document.getElementById('topKLabel');
-const lastResultEl = document.getElementById('lastResult');
-
-let stats = {
-  trials: 0,
-  rankSum: 0,
-  bestSuccess: 0,
-  topKSuccess: 0
-};
-let topKProbs = [];
-let lastApplicants = [];
-
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value));
-}
-
-function currentN() {
-  return clamp(parseInt(numApplicantsInput.value) || 50, 10, 150);
-}
-
-function currentTopK() {
-  return clamp(parseInt(topKInput.value) || 1, 1, currentN());
-}
-
-function currentStopFraction() {
-  return clamp(parseFloat(stopFractionInput.value) || 0.37, 0.01, 0.95);
-}
-
-function formatPct(x) {
-  return Number.isFinite(x) ? `${(100 * x).toFixed(1)}%` : "—";
-}
-
-function updateLabels() {
-  const n = currentN();
-  const r = currentStopFraction();
-  let k = currentTopK();
-  topKInput.max = n;
-  if (parseInt(topKInput.value) > n) topKInput.value = n;
-  k = currentTopK();
-
-  numLabel.textContent = n;
-  stopLabel.textContent = r.toFixed(2);
-  strategyPill.textContent = `Stop ${(100 * r).toFixed(0)}%`;
-  topKLabelEl.textContent = `Top ${k} success rate`;
-}
-
-numApplicantsInput.oninput = () => { updateLabels(); resetStatsOnly(); };
-stopFractionInput.oninput = () => {
-  setECheckbox.checked = Math.abs(currentStopFraction() - 1 / Math.E) < 0.005;
-  updateLabels();
-  resetStatsOnly();
-};
-setECheckbox.onchange = () => {
-  if (setECheckbox.checked) {
-    stopFractionInput.value = (1 / Math.E).toFixed(2);
-    updateLabels();
-    resetStatsOnly();
-  }
-};
-topKInput.oninput = () => { updateLabels(); resetStatsOnly(); };
-
-function createApplicants(n) {
-  const arr = Array.from({ length: n }, (_, i) => i + 1); // rank 1 is best
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-
-function runTrialData(n, stopFrac, topK) {
-  const applicants = createApplicants(n);
-  const stop = clamp(Math.floor(n * stopFrac), 1, n - 1);
-
-  let bestSeen = Infinity;
-  let selectedIndex = n - 1;
-
-  for (let i = 0; i < n; i++) {
-    if (i < stop) {
-      bestSeen = Math.min(bestSeen, applicants[i]);
-    } else if (applicants[i] < bestSeen) {
-      selectedIndex = i;
-      break;
-    }
-  }
-
-  const selectedRank = applicants[selectedIndex];
-  return {
-    applicants,
-    stop,
-    selectedIndex,
-    selectedRank,
-    bestSuccess: selectedRank === 1,
-    topKSuccess: selectedRank <= topK
-  };
-}
-
-function displayApplicants(result) {
-  const topK = currentTopK();
-  applicantsDiv.innerHTML = '';
-  lastApplicants = result?.applicants || [];
-
-  if (!result) {
-    const placeholder = document.createElement('div');
-    placeholder.style.gridColumn = "1 / -1";
-    placeholder.style.padding = "30px";
-    placeholder.style.color = "var(--muted)";
-    placeholder.style.textAlign = "center";
-    placeholder.textContent = "Run a trial to fill the porta-potty row.";
-    applicantsDiv.appendChild(placeholder);
-    return;
-  }
-
-  result.applicants.forEach((rank, i) => {
-    const div = document.createElement('div');
-    div.className = 'potty';
-    div.dataset.pos = i + 1;
-    div.title = `Position ${i + 1}, rank ${rank}`;
-    div.innerHTML = `<span class="rank">${rank}</span>`;
-
-    if (i < result.stop) div.classList.add('skip');
-    if (i < result.selectedIndex && i >= result.stop) div.classList.add('rejected');
-
-    if (i === result.selectedIndex) {
-      div.classList.add('selected');
-      if (rank === 1) div.classList.add('best');
-      else if (rank <= topK) div.classList.add('topk');
-    }
-
-    applicantsDiv.appendChild(div);
-  });
-}
-
-function updateStatsPanel(lastResult = null) {
-  updateLabels();
-  trialCountEl.textContent = stats.trials.toLocaleString();
-  avgRankEl.textContent = stats.trials ? (stats.rankSum / stats.trials).toFixed(2) : "—";
-  bestRateEl.textContent = stats.trials ? formatPct(stats.bestSuccess / stats.trials) : "—";
-  topKRateEl.textContent = stats.trials ? formatPct(stats.topKSuccess / stats.trials) : "—";
-
-  if (!lastResult) return;
-
-  const klass = lastResult.selectedRank === 1
-    ? "Best overall!"
-    : lastResult.topKSuccess
-      ? `Top ${currentTopK()} hit!`
-      : "Not top-k this time.";
-
-  lastResultEl.innerHTML = `
-    <strong>${klass}</strong>
-    <span>Selected position ${lastResult.selectedIndex + 1} with rank ${lastResult.selectedRank}. Skipped the first ${lastResult.stop} out of ${currentN()}.</span>
-  `;
-}
-
-function addResult(result) {
-  stats.trials++;
-  stats.rankSum += result.selectedRank;
-  stats.bestSuccess += result.bestSuccess ? 1 : 0;
-  stats.topKSuccess += result.topKSuccess ? 1 : 0;
-}
-
-function runSimulation(batch = 1) {
-  const n = currentN();
-  const r = currentStopFraction();
-  const k = currentTopK();
-
-  let last = null;
-  for (let i = 0; i < batch; i++) {
-    last = runTrialData(n, r, k);
-    addResult(last);
-  }
-
-  displayApplicants(last);
-  updateStatsPanel(last);
-  drawGraph();
-}
-
-function drawGraph() {
-  const w = canvas.width;
-  const h = canvas.height;
-  const padL = 62;
-  const padR = 30;
-  const padT = 36;
-  const padB = 54;
-  const gw = w - padL - padR;
-  const gh = h - padT - padB;
-
-  ctx.clearRect(0, 0, w, h);
-
-  const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, "rgba(255,212,71,0.09)");
-  bg.addColorStop(1, "rgba(0,0,0,0.12)");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, w, h);
-
-  ctx.strokeStyle = "rgba(255,255,255,0.14)";
-  ctx.lineWidth = 1;
-
-  ctx.font = "13px Segoe UI, sans-serif";
-  ctx.fillStyle = "rgba(255,248,220,0.72)";
-
-  for (let i = 0; i <= 5; i++) {
-    const p = i / 5;
-    const y = padT + gh * (1 - p);
-    ctx.beginPath();
-    ctx.moveTo(padL, y);
-    ctx.lineTo(w - padR, y);
-    ctx.stroke();
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    ctx.fillText(`${Math.round(p * 100)}%`, padL - 10, y);
-  }
-
-  for (let i = 0; i <= 10; i++) {
-    const x = padL + gw * (i / 10);
-    ctx.beginPath();
-    ctx.moveTo(x, padT);
-    ctx.lineTo(x, h - padB);
-    ctx.stroke();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.fillText((i / 10).toFixed(1), x, h - padB + 12);
-  }
-
-  ctx.strokeStyle = "rgba(255,248,220,0.85)";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(padL, padT);
-  ctx.lineTo(padL, h - padB);
-  ctx.lineTo(w - padR, h - padB);
-  ctx.stroke();
-
-  ctx.fillStyle = "#ffd447";
-  ctx.font = "700 16px Segoe UI, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("Top-k success probability by stop fraction", w / 2, 22);
-
-  ctx.fillStyle = "rgba(255,248,220,0.78)";
-  ctx.font = "13px Segoe UI, sans-serif";
-  ctx.fillText("Stop fraction", padL + gw / 2, h - 12);
-
-  ctx.save();
-  ctx.translate(20, padT + gh / 2);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillText("Chance of success", 0, 0);
-  ctx.restore();
-
-  if (!topKProbs.length) return;
-
-  const line = ctx.createLinearGradient(padL, 0, w - padR, 0);
-  line.addColorStop(0, "#38d96f");
-  line.addColorStop(.5, "#ffd447");
-  line.addColorStop(1, "#d946ef");
-
-  ctx.strokeStyle = line;
-  ctx.lineWidth = 4;
-  ctx.shadowColor = "rgba(255,212,71,0.42)";
-  ctx.shadowBlur = 14;
-  ctx.beginPath();
-  topKProbs.forEach((p, i) => {
-    const x = padL + p.frac * gw;
-    const y = padT + gh * (1 - p.prob);
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-
-  const best = topKProbs.reduce((a, b) => b.prob > a.prob ? b : a, topKProbs[0]);
-  const xBest = padL + best.frac * gw;
-  const yBest = padT + gh * (1 - best.prob);
-
-  ctx.strokeStyle = "#d946ef";
-  ctx.lineWidth = 2;
-  ctx.setLineDash([8, 6]);
-  ctx.beginPath();
-  ctx.moveTo(xBest, padT);
-  ctx.lineTo(xBest, h - padB);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  ctx.fillStyle = "#d946ef";
-  ctx.beginPath();
-  ctx.arc(xBest, yBest, 7, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#fff8dc";
-  ctx.font = "800 14px Segoe UI, sans-serif";
-  ctx.textAlign = "left";
-  ctx.fillText(`Best ≈ ${(100 * best.prob).toFixed(1)}% at r = ${best.frac.toFixed(2)}`, Math.min(xBest + 12, w - 260), Math.max(padT + 16, yBest - 12));
-
-  // exact curve for getting the single best
-  const nn = currentN(); ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2; ctx.setLineDash([3, 5]); ctx.beginPath();
-  for (let s = 1; s < nn; s++) { const x = padL + s / nn * gw, y = padT + gh * (1 - exactBest(nn, s)); s === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = "#fff"; ctx.textAlign = "right"; ctx.font = "13px Segoe UI, sans-serif"; ctx.fillText("dotted: exact chance of getting the single best", w - padR - 8, padT + 12);
-
-  const r = currentStopFraction();
-  const xCurrent = padL + r * gw;
-  ctx.strokeStyle = "#60a5fa";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(xCurrent, padT);
-  ctx.lineTo(xCurrent, h - padB);
-  ctx.stroke();
-}
-
-function plotTopK() {
-  const n = currentN();
-  const topK = currentTopK();
-  const trialsPerR = n <= 60 ? 1200 : 800;
-  const fractions = [];
-  for (let r = 0.01; r <= 0.95; r += 0.01) fractions.push(Number(r.toFixed(2)));
-
-  topKProbs = [];
-  topKInfoDiv.textContent = `Calculating curve with ${trialsPerR.toLocaleString()} simulations per stop fraction...`;
-
-  let idx = 0;
-  function chunk() {
-    const chunkSize = 4;
-    for (let c = 0; c < chunkSize && idx < fractions.length; c++, idx++) {
-      const r = fractions[idx];
-      let successes = 0;
-      for (let t = 0; t < trialsPerR; t++) {
-        const res = runTrialData(n, r, topK);
-        if (res.topKSuccess) successes++;
-      }
-      topKProbs.push({ frac: r, prob: successes / trialsPerR });
-    }
-
-    drawGraph();
-
-    if (idx < fractions.length) {
-      requestAnimationFrame(chunk);
-    } else {
-      const best = topKProbs.reduce((a, b) => b.prob > a.prob ? b : a, topKProbs[0]);
-      topKInfoDiv.innerHTML = `Best estimated top ${topK} chance: <strong style="color:#ffd447;">${(100 * best.prob).toFixed(2)}%</strong> at stop fraction <strong style="color:#ffd447;">${best.frac.toFixed(2)}</strong>. The blue line marks your current strategy.`;
-      drawGraph();
-    }
-  }
-
-  requestAnimationFrame(chunk);
-}
-
-function resetStatsOnly() {
-  stats = { trials: 0, rankSum: 0, bestSuccess: 0, topKSuccess: 0 };
-  topKProbs = [];
-  updateStatsPanel();
-  displayApplicants(null);
-  topKInfoDiv.textContent = "Plot the curve to estimate which stop fraction gives the best chance of landing in your top-k goal.";
-  lastResultEl.innerHTML = `<strong>No trial yet.</strong><span>Run a trial to see the strategy pick a potty.</span>`;
-  drawGraph();
-}
-
-function resetAll() {
-  resetStatsOnly();
-}
-
-// Exact chance of ending up with the single best potty when the first s of n are skipped
-function exactBest(n, s) { let h = 0; for (let i = s; i < n; i++) h += 1 / i; return s / n * h; }
-
-// Play it yourself
-let game = null, played = JSON.parse('{"games":0,"best":0,"top":0}');
-const el = id => document.getElementById(id);
-function playDraw(done) {
-  const { row, at } = game, n = row.length, k = currentTopK();
-  applicantsDiv.innerHTML = '';
-  let best = Infinity;
-  row.forEach((rank, i) => {
-    const div = document.createElement('div'); div.className = 'potty'; div.dataset.pos = i + 1;
-    const record = i <= at && rank < best; if (i <= at) best = Math.min(best, rank);
-    const place = row.slice(0, i + 1).filter(r => r <= rank).length;
-    div.innerHTML = `<span class="rank">${done ? rank : i <= at ? (record ? '★' : place) : '?'}</span>`;
-    if (done ? i < at : i < at) div.classList.add('rejected');
-    if (i === at) { div.classList.add('selected'); if (done && rank === 1) div.classList.add('best'); else if (done && rank <= k) div.classList.add('topk'); }
-    applicantsDiv.appendChild(div);
-  });
-  if (!done) {
-    const place = row.slice(0, at + 1).filter(r => r <= row[at]).length;
-    el('playSay').textContent = place === 1 ? `Potty ${at + 1}: the best one so far.` : `Potty ${at + 1}: number ${place} of the ${at + 1} you've seen.`;
-    el('playSub').textContent = at === n - 1 ? "It's the last one, so you have to take it." : `${n - 1 - at} left.`;
-  }
-  el('playSkip').disabled = done || at === n - 1; el('playTake').disabled = done;
-}
-el('playNew').onclick = () => { game = { row: createApplicants(currentN()), at: 0 }; el('playNew').textContent = 'New walk'; playDraw(false); };
-el('playSkip').onclick = () => { game.at++; playDraw(false); };
-el('playTake').onclick = () => {
-  const rank = game.row[game.at], k = currentTopK(); played.games++; if (rank === 1) played.best++; if (rank <= k) played.top++;
-  playDraw(true); el('playSay').textContent = rank === 1 ? 'You got the best potty!' : `You got number ${rank} out of ${game.row.length}.`;
-  el('playSub').textContent = rank === 1 ? '' : `The best one was potty ${game.row.indexOf(1) + 1}. ${game.row.indexOf(1) < game.at ? 'You walked past it.' : "You hadn't reached it yet."}`;
-  el('playScore').textContent = `You: ${played.games} walk${played.games === 1 ? '' : 's'}, ${played.best} best, ${played.top} in the top ${k}. Skipping the first 37% gets the best one about 37% of the time.`;
-};
-
-document.getElementById('run1').onclick = () => runSimulation(1);
-document.getElementById('run100').onclick = () => runSimulation(100);
-document.getElementById('run1000').onclick = () => runSimulation(1000);
-document.getElementById('run10000').onclick = () => runSimulation(10000);
-document.getElementById('plotCurve').onclick = plotTopK;
-document.getElementById('reset').onclick = resetAll;
-
-document.addEventListener('keydown', (e) => {
-  if (e.target.matches('input,button') || e.ctrlKey || e.metaKey) return;
-  if (e.key.toLowerCase() === 'r') resetAll();
-  if (e.key === ' ') {
-    e.preventDefault();
-    runSimulation(1);
-  }
-});
-
-function init() {
-  updateLabels();
-  displayApplicants(null);
-  drawGraph();
-}
-
-init();
+let N=30,k=5,n=0,sum=0,w1=0,wk=0,runs={},game=null,busy=0,mine={g:0,b:0,t:0};
+const shuffle=m=>{const a=Array.from({length:m},(_,i)=>i+1);for(let i=m-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const S=()=>Math.min(N-1,Math.max(1,Math.floor(N*$('r').value/100+1e-9)));
+const TOP=()=>k===1?'Got the best':`Got a top ${k}`;
+function pick(row,s){let b=Infinity;for(let i=0;i<s;i++)b=Math.min(b,row[i]);for(let i=s;i<row.length;i++)if(row[i]<b)return i;return row.length-1}
+// Exact chance that the rule (skip s of N) ends with one of the k best
+function exact(s,k){let p=s/(N-1)*k/N;for(let i=s+1;i<N;i++){let c=i/N,q=0;for(let r=1;r<=k&&N-r>=i-1;r++){q+=c;c*=(N-r-i+1)/(N-r)}p+=s/(i-1)/i*q}return p}
+function doors(row,o={}){$('line').innerHTML='';for(let i=0;i<N;i++){const d=document.createElement('div');d.className='p shut';d.style.setProperty('--c',[R,B,Y,B,R,Y,W][(i*5+Math.floor(i/3))%7]);$('line').append(d)}}
+const door=(i,cls,txt,small='')=>{const d=$('line').children[i];d.className='p open '+cls;d.innerHTML=txt+(small?`<small>${small}</small>`:'')};
+const grade=v=>v===1?'best':v<=k?'top':'miss', nth=v=>v+(['th','st','nd','rd'][v%100>10&&v%100<14?0:v%10]||'th');
+const tell=(a,b='',c='')=>{$('say').className='say '+c;$('say').textContent=a;$('sub').textContent=b};
+function reveal(row,at){row.forEach((v,i)=>{if(i===at)door(i,grade(v)+' here',v);else{const d=$('line').children[i];if(d.classList.contains('shut'))door(i,v===1?'missed':'',v);else{d.className=d.className.replace(' here','')+(v===1?' missed':'');d.innerHTML=v}}})}
+function step(){const{row,at}=game,p=row.slice(0,at+1).filter(v=>v<=row[at]).length;if(at)$('line').children[at-1].classList.remove('here');door(at,'here',p===1?'★':p);$('skip').disabled=at===N-1;$('take').disabled=false;tell(p===1?`Potty ${at+1}: the best one so far.`:`Potty ${at+1}: ${nth(p)} best of the ${at+1} you've seen.`,at===N-1?"It's the last one, so you have to take it.":`${N-1-at} left. You only know how it compares with the ones you've already passed.`,p===1?'win':'')}
+$('go').onclick=()=>{busy++;game={row:shuffle(N),at:0};doors();$('go').textContent='New walk';step()};$('skip').onclick=()=>{game.at++;step()};
+$('take').onclick=()=>{const{row,at}=game,v=row[at],w=row.indexOf(1);$('skip').disabled=$('take').disabled=true;reveal(row,at);mine.g++;if(v===1)mine.b++;if(v<=k)mine.t++;tell(v===1?'You got the best potty!':`You got the ${nth(v)} best out of ${N}.`,v===1?'The numbers are the true places. 1 is the best.':`The best one was potty ${w+1}. ${w<at?'You walked past it.':"You hadn't reached it yet."}`,v===1?'win':'');if(v===1)party($('line').children[at]);$('score').hidden=false;$('score').textContent=`You: ${mine.g} walk${mine.g>1?'s':''}, the best ${mine.b} time${mine.b===1?'':'s'}, in the top ${k} ${mine.t} time${mine.t===1?'':'s'}.`;game=null};
+function log(v){n++;sum+=v;if(v===1)w1++;if(v<=k)wk++}
+const idle=()=>{game=null;$('skip').disabled=$('take').disabled=true;$('go').textContent='Start walking'};
+$('watch').onclick=async()=>{const id=++busy;idle();const row=shuffle(N),s=S(),at=pick(row,s),ms=Math.max(45,Math.min(170,4200/N));doors();let b=Infinity;for(let i=0;i<=at;i++){if(i)$('line').children[i-1].classList.remove('here');const rec=row[i]<b;b=Math.min(b,row[i]);door(i,(i<s?'skip':'')+' here',rec?'★':'');tell(i<s?`Skipping potty ${i+1} of ${s}.`:i<at?`Potty ${i+1} isn't better than the ones we skipped. Keep going.`:'Take it!','A star means the best one so far.','on');if(!calm)await wait(ms);if(id!==busy)return}
+ const v=row[at],w=row.indexOf(1);await wait(calm?0:350);if(id!==busy)return;reveal(row,at);log(v);if(v===1)party($('line').children[at]);tell(v===1?'The rule got the best potty!':`The rule got the ${nth(v)} best.`,v===1?`It was potty ${at+1}, right after skipping ${s}.`.replace(', right after skipping',', after skipping'):w<s?`The best one was potty ${w+1}, one of the ${s} it skipped. Then nothing could beat it, so it got stuck with the last one.`:`The best one was potty ${w+1}. The rule took potty ${at+1} first, because it beat everything skipped.`,v===1?'win':'');stats()};
+document.querySelectorAll('[data-n]').forEach(q=>q.onclick=()=>{busy++;idle();const s=S(),m=+q.dataset.n;let row,at;for(let i=0;i<m;i++){row=shuffle(N);at=pick(row,s);log(row[at])}doors();for(let i=0;i<=at;i++)door(i,i<s?'skip':'','');reveal(row,at);tell(`${whole(m)} more walks. The rule got the best one ${pct(w1/n)} of the time.`,'Here is the last walk.');stats()});
+function curve(){const [g,w,h]=fit($('curve')),l=54,r=w-18,t=18,b=h-48,X=s=>l+(r-l)*s/N,Yy=v=>b-(b-t)*v;g.fillStyle=W;g.fillRect(0,0,w,h);g.font=face(14,650);g.lineWidth=1.5;g.strokeStyle='#d8d4cf';g.fillStyle=K;for(let i=0;i<=5;i++){g.beginPath();g.moveTo(l,Yy(i/5));g.lineTo(r,Yy(i/5));g.stroke();g.textAlign='right';g.textBaseline='middle';g.fillText(i*20+'%',l-8,Yy(i/5))}g.textAlign='center';g.textBaseline='top';for(let i=0;i<=5;i++)g.fillText(i*20+'%',Math.min(l+(r-l)*i/5,w-20),b+8);g.font=face(14);g.fillText('fraction of the row you skip',(l+r)/2,b+28);
+ g.strokeStyle=K;g.lineWidth=4;g.beginPath();g.moveTo(l,t);g.lineTo(l,b);g.lineTo(r,b);g.stroke();const x=X(S());g.setLineDash([9,6]);g.beginPath();g.moveTo(x,t);g.lineTo(x,b);g.stroke();g.setLineDash([]);
+ for(const[q,c]of k===1?[[1,Y]]:[[k,B],[1,Y]]){for(const[s,z]of[[K,9],[c,5]]){g.strokeStyle=s;g.lineWidth=z;g.lineJoin='round';g.beginPath();for(let i=1;i<N;i++)g[i>1?'lineTo':'moveTo'](X(i),Yy(exact(i,q)));g.stroke()}
+  let m=1;for(let i=2;i<N;i++)if(exact(i,q)>exact(m,q))m=i;tag(g,q===1?'the best one':`any of the top ${q}`,X(m),Yy(exact(m,q))-20,w)}
+ for(const s in runs){const o=runs[s];for(const[v,c]of k===1?[[o.w1,Y]]:[[o.wk,B],[o.w1,Y]]){g.fillStyle=c;g.strokeStyle=K;g.lineWidth=4;g.fillRect(X(+s)-7,Yy(v/o.n)-7,14,14);g.strokeRect(X(+s)-7,Yy(v/o.n)-7,14,14)}}
+ let m=1;for(let i=2;i<N;i++)if(exact(i,k)>exact(m,k))m=i;$('tip').textContent=`${k===1?'To get the best one':`To get one of the top ${k}`}, skip ${m} of the ${N}. That works ${pct(exact(m,k))} of the time.`}
+function stats(){const s=S();if(n)runs[s]={n,w1,wk};$('ro').textContent=`${$('r').value}% (${s} of ${N})`;$('rule').textContent=`Skip the first ${s}. Then take the first one that beats all of those.`;$('no').textContent=N;$('ko').textContent=k;$('lk').textContent=k===1?'in the top 1':`in the top ${k}`;$('kl').textContent=TOP();$('n').textContent=whole(n);$('avg').textContent=n?num(sum/n,1):'–';$('b1').textContent=n?pct(w1/n):'–';$('bk').textContent=n?pct(wk/n):'–';$('x1').textContent='exact: '+pct(exact(s,1));$('xk').textContent='exact: '+pct(exact(s,k));curve()}
+function clear(all){busy++;n=sum=w1=wk=0;if(all){runs={};mine={g:0,b:0,t:0};$('score').hidden=true}idle();doors();tell('Play it yourself.',"Walk past the potties one at a time. You only see how each one compares with the ones before it, and you can't go back.");stats()}
+$('r').oninput=()=>clear();$('e').onclick=()=>{$('r').value=37;clear()};$('N').oninput=()=>{N=+$('N').value;clear(true)};$('k').oninput=()=>{k=+$('k').value;clear(true)};$('reset').onclick=()=>clear(true);
+$('curve').onclick=e=>{const q=$('curve').getBoundingClientRect();$('r').value=Math.round(100*(e.clientX-q.left-54)/(q.width-72));clear()};
+addEventListener('resize',curve);document.fonts.ready.then(curve);clear(true);
 </script>
-
-<script>
-window.MathJax = {
-  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }
-};
-</script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
 </body>
 </html>
