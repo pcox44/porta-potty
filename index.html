@@ -77,12 +77,12 @@ h2 { font-size:1.5rem; font-weight:850; font-stretch:110%; letter-spacing:-.02em
 <div class="legend"><span><i style="background:#ffce2e"></i>the best one</span><span><i style="background:#1769b5"></i><span id="lk"></span></span><span><i style="background:#d9201f"></i>not so great</span><span><i style="background:#cfcac4"></i>skipped on purpose</span></div></div>
 <div class="card"><h2>How many should you skip?</h2><p>The exact chance for every rule. Tap the graph to try one. Squares show your runs.</p><canvas id="curve" role="img" aria-label="Chance of success against the fraction skipped"></canvas><p id="tip" style="padding-bottom:16px;font-weight:650"></p></div>
 </main></div>
-<section class="ideas"><div><h2>What's going on</h2>
+<section class="ideas"><div><h2>What's Going On</h2>
 <p>The rule: skip some potties at the start no matter what, and remember the best one you saw. Then take the first one that beats it. If nothing does, you're stuck with the last one.</p>
 <p>Say you skip a fraction \(r\). You get the best potty when it comes after the skipped ones, at a fraction \(x\) of the way down the row, and the best of everything before it was in the part you skipped. That second chance is \(r/x\). For a long row, add those up:
 \[P(r)=\int_r^1\frac rx\,dx=-r\ln r\]
 Set \(P'(r)=-\ln r-1=0\) and you get \(r=\dfrac1e\). The chance of winning there is also \(\dfrac1e\approx37\%\), no matter how long the row is.</p></div>
-<div><h2>Try this</h2><ol><li>Play ten walks yourself. How often did you get the best one? Can you beat 37%?</li><li>There are two ways for the rule to lose. What are they? Which one happens more if you skip a lot?</li><li>Suppose you're happy with any of the top 5. Should you skip more than 37% or less? Why?</li><li>Change the row from 10 to 100 potties. What happens to the chance of getting the best one? Is that a surprise?</li></ol></div></section>
+<div><h2>Try This</h2><ol><li>Play ten walks yourself. How often did you get the best one? Can you beat 37%?</li><li>There are two ways for the rule to lose. What are they? Which one happens more if you skip a lot?</li><li>Suppose you're happy with any of the top 5. Should you skip more than 37% or less? Why?</li><li>Change the row from 10 to 100 potties. What happens to the chance of getting the best one? Is that a surprise?</li></ol></div></section>
 <script>
 const $=i=>document.getElementById(i), K='#161412', R='#d9201f', B='#1769b5', Y='#ffce2e', W='#fff', P='#f3f1ee', calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const num=(x,d=3)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'–', whole=x=>x.toLocaleString('en-US'), pct=(x,d=1)=>Number.isFinite(x)?(100*x).toFixed(d)+'%':'–';
@@ -146,5 +146,6 @@ $('r').oninput=()=>clear();$('e').onclick=()=>{$('r').value=37;clear()};$('N').o
 $('curve').onclick=e=>{const q=$('curve').getBoundingClientRect();$('r').value=Math.round(100*(e.clientX-q.left-54)/(q.width-72));clear()};
 addEventListener('resize',curve);document.fonts.ready.then(curve);clear(true);
 </script>
+<script src="https://pcox44.github.io/math/sims/guide.js" data-sim="porta-potty"></script>
 </body>
 </html>
